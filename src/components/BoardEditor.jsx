@@ -48,7 +48,8 @@ export function checkPosition(placement, turn) {
   return { fen }
 }
 
-export function BoardEditor({ initialFen, initialColor = 'w', onStart, onCancel }) {
+// aside: nội dung thêm ở đầu cột phải (vd ảnh gốc); startLabel / title / opponentHint: đổi chữ khi dùng cho trang khác
+export function BoardEditor({ initialFen, initialColor = 'w', onStart, onCancel, aside, title = '✏️ Xếp bàn cờ', startLabel = '▶ Đánh tiếp với máy', opponentHint }) {
   const boardColor = useStore((s) => s.settings.boardColor || 'green')
   const init = (initialFen || START + ' w').split(' ')
   const [placement, setPlacement] = useState(init[0])
@@ -106,8 +107,9 @@ export function BoardEditor({ initialFen, initialColor = 'w', onStart, onCancel 
         {tray(me)}
       </div>
       <div className="space-y-3">
+        {aside}
         <div className="card space-y-3">
-          <div className="text-lg font-semibold">✏️ Xếp bàn cờ</div>
+          <div className="text-lg font-semibold">{title}</div>
           <div className="text-sm text-slate-600">
             {tool === 'move' ? 'Kéo thả quân để dời chỗ, kéo ra ngoài bàn để bỏ quân. Muốn thêm quân: chọn quân ở khay trên/dưới bàn rồi bấm vào ô.'
               : tool === 'trash' ? 'Bấm vào quân để xoá. Bấm lại 🗑 để thôi.'
@@ -120,10 +122,10 @@ export function BoardEditor({ initialFen, initialColor = 'w', onStart, onCancel 
             <button className="btn-ghost" onClick={() => load('8/8/8/8/8/8/8/8')}>⬜ Xoá hết</button>
           </div>
           <div><div className="label mb-1.5">Bên đi tiếp</div>{seg(turn, setTurn, [['w', '⚪ Trắng đi'], ['b', '⚫ Đen đi']])}</div>
-          <div><div className="label mb-1.5">Bạn cầm</div>{seg(me, setMe, [['w', '♔ Trắng'], ['b', '♚ Đen']])}<div className="mt-1 text-xs text-slate-500">Stockfish cầm bên còn lại{turn !== me ? ' và sẽ đi trước' : ''}.</div></div>
+          <div><div className="label mb-1.5">Bạn cầm</div>{seg(me, setMe, [['w', '♔ Trắng'], ['b', '♚ Đen']])}<div className="mt-1 text-xs text-slate-500">{opponentHint ?? `Stockfish cầm bên còn lại${turn !== me ? ' và sẽ đi trước' : ''}.`}</div></div>
           {res.error ? <div className="rounded-xl bg-amber-50 p-2.5 text-sm text-amber-800">⚠️ {res.error}</div> : <div className="text-sm text-emerald-700">✅ Thế cờ hợp lệ.</div>}
           <div className="flex flex-wrap gap-2">
-            <button className="btn-primary text-base px-5" disabled={!res.fen} onClick={start}>▶ Đánh tiếp với máy <span className="kbd !bg-indigo-500 !text-white !border-indigo-400">Enter</span></button>
+            <button className="btn-primary text-base px-5" disabled={!res.fen} onClick={start}>{startLabel} <span className="kbd !bg-indigo-500 !text-white !border-indigo-400">Enter</span></button>
             <button className="btn-ghost" onClick={onCancel}>Huỷ</button>
           </div>
         </div>

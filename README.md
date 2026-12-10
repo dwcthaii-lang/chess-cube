@@ -13,6 +13,7 @@ Web luyện **cờ vua**, **cờ tướng** và **Rubik 2x2 / 3x3 / 4x4**. Mọi
 | 🧩 **Thế cờ chiến thuật** | 240 bài có sẵn (offline) + Lichess không giới hạn (cần mạng). Có chủ đề: chiếu hết, ăn quân treo, chĩa đôi, ghim… |
 | 🧠 **Luyện tính nước** | Bàn cờ đứng yên, phải tự tính cả chuỗi 2–3 nước, kể cả nước đáp của đối phương. |
 | 🤖 **Đánh với máy** | Stockfish 8 mức. "Kiểm tra trước khi đi" cảnh báo khi bạn sắp đi nước hớ. Sau ván có phân tích, và nước hớ tự thành bài ôn. |
+| 📷 **Giải thế cờ từ ảnh** | Tải, chụp hoặc dán ảnh bàn cờ. App tự đọc thế cờ (ngay trong máy), bạn sửa nếu đọc sai, rồi Stockfish chỉ từng nước. Đối thủ đi gì bạn nhập lại (đi trên bàn hoặc gõ e5, Nf6, Mf6, g8f6), máy phân tích tiếp. Thế cờ lưu thành bài ôn. |
 
 ## Cờ tướng
 Cùng 4 phần như cờ vua, giao diện tiếng Việt, ký hiệu nước kiểu Việt Nam (P2-5, M8.7…), quân ghi chữ Hán, chạm vào quân để xem tên tiếng Việt.
