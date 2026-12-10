@@ -18,6 +18,7 @@ export const THEMES = {
   check: 'Chiếu để thắng',
   advantage: 'Nước giành ưu thế',
   myBlunder: 'Nước hớ của bạn',
+  myPosition: 'Thế cờ từ ảnh của bạn',
 }
 // Chủ đề lấy từ Lichess (tên "angle" của API)
 export const LICHESS_ANGLES = ['mateIn1', 'mateIn2', 'hangingPiece', 'fork', 'pin', 'skewer', 'discoveredAttack']
