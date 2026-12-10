@@ -17,7 +17,7 @@ export const defaultSettings = {
   xqLevel: 2, // cờ tướng: độ mạnh máy 1–8
   xqBlunderCheck: true, // cờ tướng: hỏi lại khi định đi nước hớ
   xqPieceStyle: 'viet', // chữ trên quân cờ tướng: 'viet' | 'han'
-  boardTheme: 'brown',
+  boardColor: 'green', // màu bàn cờ vua: 'green' (giống chess.com) | 'brown'
   inspection: true, // 15 giây quan sát trước khi bấm giờ Rubik
 }
 

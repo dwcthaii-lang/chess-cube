@@ -26,7 +26,7 @@ function parseFen(fen) {
   return out
 }
 
-export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, lastMove, check, shapes = [], marks }) {
+export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, lastMove, check, shapes = [], marks, big = false }) {
   const style = useStore((s) => s.settings.xqPieceStyle || 'viet')
   const pieces = useMemo(() => parseFen(fen), [fen])
   const [sel, setSel] = useState(null)
@@ -85,7 +85,7 @@ export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, l
   const colNums = (side, y) => Array.from({ length: 9 }, (_, i) => {
     const x = M + i * CELL
     const n = side === bottomSide ? 9 - i : i + 1
-    return <text key={side + i} x={x} y={y} textAnchor="middle" fontSize="14" fill="#5b3a1a" opacity="0.75">{n}</text>
+    return <text key={side + i} x={x} y={y} textAnchor="middle" fontSize="19" fontWeight="700" fill="#4a2c10">{n}</text>
   })
   const markSet = marks || new Set()
   const arrow = (s, i) => {
@@ -110,15 +110,15 @@ export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, l
   }
 
   return (
-    <div className="w-full max-w-[min(92vw,520px)] select-none">
+    <div className={`w-full select-none ${big ? 'max-w-[min(94vw,calc((100vh-130px)*0.84),640px)]' : 'max-w-[min(92vw,520px)]'}`}>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="w-full touch-none rounded-xl" style={{ background: '#e9c88f' }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={() => setDrag(null)}>
         <g stroke="#5b3a1a" strokeWidth="1.4">{lines}{palace(0)}{palace(7)}</g>
         <rect x={M} y={MY} width={CELL * 8} height={CELL * 9} fill="none" stroke="#5b3a1a" strokeWidth="2.5" />
         <text x={M + 2 * CELL} y={MY + 4.5 * CELL + 7} textAnchor="middle" fontSize="20" fill="#5b3a1a" opacity="0.7">楚 河</text>
         <text x={M + 6 * CELL} y={MY + 4.5 * CELL + 7} textAnchor="middle" fontSize="20" fill="#5b3a1a" opacity="0.7">漢 界</text>
-        {colNums(bottomSide === 'w' ? 'b' : 'w', 17)}
-        {colNums(bottomSide, H - 6)}
+        {colNums(bottomSide === 'w' ? 'b' : 'w', 22)}
+        {colNums(bottomSide, H - 9)}
         {lastMove && lastMove.map((sq, i) => { const [x, y] = xy(sq); return <rect key={'lm' + i} x={x - 24} y={y - 24} width="48" height="48" rx="8" fill="#9bc700" opacity="0.45" /> })}
         {check && (() => { const [x, y] = xy(check); return <circle cx={x} cy={y} r="27" fill="#ef4444" opacity="0.55" /> })()}
         {sel && (() => { const [x, y] = xy(sel); return <circle cx={x} cy={y} r="26" fill="#14b8a6" opacity="0.45" /> })()}

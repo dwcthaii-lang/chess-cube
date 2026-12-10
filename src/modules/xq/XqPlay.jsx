@@ -8,6 +8,8 @@ import { scheduleReview } from '../../lib/review'
 import { XqBoard } from '../../components/XqBoard'
 import { kingInCheck, XqHabitCard } from '../../components/XqPuzzleSolver'
 import { PageHeader } from '../../components/ui'
+import { MoveList, XqIcon, WarnToggle } from '../../components/MoveList'
+import { useHotkeys } from '../../lib/hotkeys'
 
 export default function XqPlay() {
   const settings = useStore((s) => s.settings)
@@ -27,7 +29,7 @@ export default function XqPlay() {
         </div>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={settings.xqBlunderCheck ?? true} onChange={(e) => set({ xqBlunderCheck: e.target.checked })} />
-          <span><b>Kiểm tra trước khi đi</b> – nếu nước của bạn để quân bị treo hoặc cho đối phương chiếu hết, máy hỏi “Chắc chưa?”. Tắt đi khi bạn đã quen tự quét.</span>
+          <span><b>Kiểm tra trước khi đi</b> (đổi được ngay trong ván, phím <span className="kbd">N</span>) – nếu nước của bạn để quân bị treo hoặc cho đối phương chiếu hết, máy hỏi “Chắc chưa?”. Tắt đi khi bạn đã quen tự quét.</span>
         </label>
         <div>
           <div className="label mb-2">Chữ trên quân</div>
@@ -78,7 +80,7 @@ function Game({ color, onExit }) {
   const level = settings.xqLevel ?? 2
   const [pos] = useState(() => new Position(START_FEN))
   const [fen, setFen] = useState(pos.fen())
-  const [moves, setMoves] = useState([]) // [{ uci, vi, color }]
+  const [moves, setMoves] = useState([]) // [{ uci, vi, color, piece }]
   const [thinking, setThinking] = useState(false)
   const [warn, setWarn] = useState(null)
   const [checking, setChecking] = useState(false)
@@ -101,7 +103,7 @@ function Game({ color, onExit }) {
   const apply = (u) => {
     const info = pos.moveByUci(u)
     if (!info) return
-    const mv = [...moves, { uci: u, vi: info.vi, color: info.color }]
+    const mv = [...moves, { uci: u, vi: info.vi, color: info.color, piece: info.piece }]
     setMoves(mv); setFen(pos.fen())
     if (pos.isMate() || pos.repetitions() >= 2 || mv.length >= 300) endGame(false, mv)
   }
@@ -146,14 +148,18 @@ function Game({ color, onExit }) {
   }
 
   const myTurn = pos.turnColor() === color
+  const warnOn = settings.xqBlunderCheck ?? true
+  const setWarnOn = (on) => { update((s) => { s.settings.xqBlunderCheck = on }); if (!on && warn) commit(warn.uci) }
+  useHotkeys({ n: () => setWarnOn(!warnOn) })
+  const han = (settings.xqPieceStyle || 'viet') === 'han'
   const dests = !over && !thinking && !warn && !checking && myTurn ? destsOf(pos) : null
   const chk = kingInCheck(pos)
   return (
     <div>
       <PageHeader title={`🤖 Cờ tướng · mức ${level} – ${LEVELS[level].label}`} right={<button className="btn-ghost" onClick={onExit}>Thoát</button>} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,520px)_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,640px)_minmax(280px,1fr)]">
         <div className="flex justify-center">
-          <XqBoard fen={fen} orientation={orient} dests={dests} onMove={onMove} lastMove={last} check={chk} />
+          <XqBoard big fen={fen} orientation={orient} dests={dests} onMove={onMove} lastMove={last} check={chk} />
         </div>
         <div className="space-y-3">
           <div className="card space-y-2">
@@ -169,7 +175,8 @@ function Game({ color, onExit }) {
                 <div className="flex gap-2"><button className="btn-primary" onClick={() => setWarn(null)}>↶ Nghĩ lại</button><button className="btn-ghost" onClick={() => commit(warn.uci)}>Vẫn đi</button></div>
               </div>
             )}
-            <div className="text-xs text-slate-500 break-words">{moves.map((m, k) => (k % 2 === 0 ? `${k / 2 + 1}. ${m.vi}` : m.vi)).join('  ') || 'Chưa có nước nào.'}</div>
+            {!over && <WarnToggle on={warnOn} onChange={setWarnOn} />}
+            <MoveList moves={moves.map((m) => ({ text: m.vi, type: m.piece, color: m.color }))} firstLabel="Đỏ" secondLabel="Đen" icon={(m) => <XqIcon type={m.type} color={m.color} han={han} />} />
             <div className="flex flex-wrap gap-2 pt-1">
               {!over && <button className="btn-ghost" onClick={undo}>↶ Đi lại</button>}
               {!over && <button className="btn-ghost" onClick={() => endGame(true)}>🏳️ Xin thua</button>}
