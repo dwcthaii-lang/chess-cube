@@ -1,6 +1,7 @@
 // Bàn cờ dùng Chessground (giao diện bàn cờ của Lichess) – kéo thả / bấm để đi, vẽ mũi tên, đánh dấu ô
 import { useEffect, useRef } from 'react'
 import { Chessground } from 'chessground'
+import { useStore } from '../lib/store'
 import 'chessground/assets/chessground.base.css'
 import 'chessground/assets/chessground.brown.css'
 import 'chessground/assets/chessground.cburnett.css'
@@ -9,7 +10,8 @@ import 'chessground/assets/chessground.cburnett.css'
 //  fen, orientation ('white'|'black'), turnColor, dests (Map) → cho phép đi; null → chỉ xem
 //  onMove(from, to), onSelect(square) (chế độ đánh dấu ô), lastMove [from,to], check (bool/color)
 //  shapes [{orig, dest?, brush}], marks: Set(ô) tô vòng tròn, viewOnly
-export function Board({ fen, orientation = 'white', turnColor, dests, onMove, onSelect, lastMove, check, shapes = [], marks, viewOnly = false, coordinates = true }) {
+export function Board({ fen, orientation = 'white', turnColor, dests, onMove, onSelect, lastMove, check, shapes = [], marks, viewOnly = false, coordinates = true, big = false }) {
+  const color = useStore((s) => s.settings.boardColor || 'green')
   const el = useRef(null)
   const cg = useRef(null)
   const cb = useRef({ onMove, onSelect })
@@ -43,7 +45,7 @@ export function Board({ fen, orientation = 'white', turnColor, dests, onMove, on
   }, [fen, orientation, turnColor, dests, lastMove, check, shapes, marks, viewOnly, onSelect])
 
   return (
-    <div className="cg-wrap-outer w-full max-w-[min(92vw,560px)]">
+    <div className={`cg-wrap-outer board-${color} w-full ${big ? 'max-w-[min(94vw,calc(100vh-130px),680px)]' : 'max-w-[min(92vw,560px)]'}`}>
       <div className="relative w-full" style={{ paddingBottom: '100%' }}>
         <div ref={el} className="absolute inset-0" />
       </div>

@@ -28,6 +28,8 @@ export default function Settings() {
       <div className="card space-y-3">
         <div className="label">Giao diện</div>
         <div className="flex flex-wrap gap-2">{[['light', '☀️ Sáng'], ['dark', '🌙 Tối'], ['system', '🖥️ Theo máy']].map(([k, l]) => <button key={k} onClick={() => set({ theme: k })} className={s.theme === k ? 'btn-primary' : 'btn-ghost'}>{l}</button>)}</div>
+        <div className="label pt-2">Màu bàn cờ vua</div>
+        <div className="flex flex-wrap gap-2">{[['green', '🟩 Xanh lá (giống chess.com)'], ['brown', '🟫 Nâu gỗ']].map(([k, l]) => <button key={k} onClick={() => set({ boardColor: k })} className={(s.boardColor || 'green') === k ? 'btn-primary' : 'btn-ghost'}>{l}</button>)}</div>
       </div>
       <div className="card grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={`Mục tiêu mỗi ngày: ${s.dailyGoalMin} phút`}><input type="range" min="10" max="90" step="5" value={s.dailyGoalMin} onChange={(e) => set({ dailyGoalMin: Number(e.target.value) })} className="w-full" /></Field>
