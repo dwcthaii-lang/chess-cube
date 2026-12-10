@@ -15,7 +15,7 @@ Web luyện **cờ vua**, **cờ tướng** và **Rubik 2x2 / 3x3 / 4x4**. Mọi
 | 🤖 **Đánh với máy** | Stockfish 8 mức. "Kiểm tra trước khi đi" cảnh báo khi bạn sắp đi nước hớ. Sau ván có phân tích, và nước hớ tự thành bài ôn. |
 
 ## Cờ tướng
-Cùng 4 phần như cờ vua, giao diện tiếng Việt, ký hiệu nước kiểu Việt Nam (P2-5, M8.7…), chữ trên quân chọn được tiếng Việt hoặc chữ Hán.
+Cùng 4 phần như cờ vua, giao diện tiếng Việt, ký hiệu nước kiểu Việt Nam (P2-5, M8.7…), quân ghi chữ Hán, chạm vào quân để xem tên tiếng Việt.
 
 | Phần | Luyện gì |
 |---|---|

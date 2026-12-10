@@ -31,10 +31,7 @@ export default function XqPlay() {
           <input type="checkbox" className="mt-1" checked={settings.xqBlunderCheck ?? true} onChange={(e) => set({ xqBlunderCheck: e.target.checked })} />
           <span><b>Kiểm tra trước khi đi</b> (đổi được ngay trong ván, phím <span className="kbd">N</span>) – nếu nước của bạn để quân bị treo hoặc cho đối phương chiếu hết, máy hỏi “Chắc chưa?”. Tắt đi khi bạn đã quen tự quét.</span>
         </label>
-        <div>
-          <div className="label mb-2">Chữ trên quân</div>
-          <div className="flex flex-wrap gap-2">{[['viet', 'Tiếng Việt (Xe, Mã…)'], ['han', 'Chữ Hán (車, 馬…)']].map(([k, l]) => <button key={k} onClick={() => set({ xqPieceStyle: k })} className={(settings.xqPieceStyle || 'viet') === k ? 'btn-primary !py-1' : 'btn-ghost !py-1'}>{l}</button>)}</div>
-        </div>
+        <div className="text-xs text-slate-500">Quân cờ ghi chữ Hán như bàn cờ thật. Chạm (hoặc rê chuột) vào quân để xem tên tiếng Việt.</div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-primary" onClick={() => setGame({ color: 'w', key: Date.now() })}>🔴 Cầm Đỏ (đi trước)</button>
           <button className="btn-primary" onClick={() => setGame({ color: 'b', key: Date.now() })}>⚫ Cầm Đen</button>
@@ -62,13 +59,13 @@ function RulesCard() {
     <details className="card mt-4 text-sm text-slate-700">
       <summary className="cursor-pointer font-semibold">📖 Nhắc lại cách đi các quân (cho người mới)</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5">
-        <li><b>Tướng</b>: đi 1 bước ngang/dọc, chỉ trong cung (ô 3×3 có đường chéo). Hai Tướng <b>không được đối mặt</b> trên cùng cột mà không có quân ở giữa.</li>
-        <li><b>Sĩ</b>: đi 1 bước chéo, chỉ trong cung.</li>
-        <li><b>Tượng</b>: đi chéo đúng 2 bước (hình chữ điền), không qua sông; nếu điểm giữa có quân (“mắt tượng”) thì không đi được.</li>
-        <li><b>Mã</b>: đi 1 bước thẳng rồi 1 bước chéo (hình chữ nhật). Nếu điểm sát Mã theo hướng đi có quân (“cản chân Mã”) thì không đi được.</li>
-        <li><b>Xe</b>: đi ngang/dọc bao xa cũng được, không nhảy qua quân.</li>
-        <li><b>Pháo</b>: đi như Xe, nhưng muốn <b>ăn</b> thì phải nhảy qua đúng <b>một</b> quân (gọi là “ngòi”).</li>
-        <li><b>Tốt</b>: chỉ tiến 1 bước. Sau khi qua sông được đi thêm sang ngang. Không bao giờ lùi.</li>
+        <li><b>Tướng</b> <span className="text-slate-500">(帥/將)</span>: đi 1 bước ngang/dọc, chỉ trong cung (ô 3×3 có đường chéo). Hai Tướng <b>không được đối mặt</b> trên cùng cột mà không có quân ở giữa.</li>
+        <li><b>Sĩ</b> <span className="text-slate-500">(仕/士)</span>: đi 1 bước chéo, chỉ trong cung.</li>
+        <li><b>Tượng</b> <span className="text-slate-500">(相/象)</span>: đi chéo đúng 2 bước (hình chữ điền), không qua sông; nếu điểm giữa có quân (“mắt tượng”) thì không đi được.</li>
+        <li><b>Mã</b> <span className="text-slate-500">(傌/馬)</span>: đi 1 bước thẳng rồi 1 bước chéo (hình chữ nhật). Nếu điểm sát Mã theo hướng đi có quân (“cản chân Mã”) thì không đi được.</li>
+        <li><b>Xe</b> <span className="text-slate-500">(俥/車)</span>: đi ngang/dọc bao xa cũng được, không nhảy qua quân.</li>
+        <li><b>Pháo</b> <span className="text-slate-500">(炮/砲)</span>: đi như Xe, nhưng muốn <b>ăn</b> thì phải nhảy qua đúng <b>một</b> quân (gọi là “ngòi”).</li>
+        <li><b>Tốt</b> <span className="text-slate-500">(兵/卒)</span>: chỉ tiến 1 bước. Sau khi qua sông được đi thêm sang ngang. Không bao giờ lùi.</li>
         <li>Thắng khi đối phương bị <b>chiếu hết</b> hoặc <b>hết nước đi</b>. Trong app: lặp lại cùng một thế 3 lần thì hoà (luật đơn giản hoá).</li>
       </ul>
     </details>
@@ -151,7 +148,6 @@ function Game({ color, onExit }) {
   const warnOn = settings.xqBlunderCheck ?? true
   const setWarnOn = (on) => { update((s) => { s.settings.xqBlunderCheck = on }); if (!on && warn) commit(warn.uci) }
   useHotkeys({ n: () => setWarnOn(!warnOn) })
-  const han = (settings.xqPieceStyle || 'viet') === 'han'
   const dests = !over && !thinking && !warn && !checking && myTurn ? destsOf(pos) : null
   const chk = kingInCheck(pos)
   return (
@@ -176,7 +172,7 @@ function Game({ color, onExit }) {
               </div>
             )}
             {!over && <WarnToggle on={warnOn} onChange={setWarnOn} />}
-            <MoveList moves={moves.map((m) => ({ text: m.vi, type: m.piece, color: m.color }))} firstLabel="Đỏ" secondLabel="Đen" icon={(m) => <XqIcon type={m.type} color={m.color} han={han} />} />
+            <MoveList moves={moves.map((m) => ({ text: m.vi, type: m.piece, color: m.color }))} firstLabel="Đỏ" secondLabel="Đen" icon={(m) => <XqIcon type={m.type} color={m.color} han />} />
             <div className="flex flex-wrap gap-2 pt-1">
               {!over && <button className="btn-ghost" onClick={undo}>↶ Đi lại</button>}
               {!over && <button className="btn-ghost" onClick={() => endGame(true)}>🏳️ Xin thua</button>}

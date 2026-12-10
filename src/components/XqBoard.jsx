@@ -3,8 +3,7 @@
 //  fen, orientation ('white' = Đỏ ở dưới | 'black'), dests (Map from→[to]) → cho phép đi; null → chỉ xem
 //  onMove(from, to), onSelect(sq) (chế độ đánh dấu ô), lastMove [from,to], check (ô Tướng bị chiếu)
 //  shapes [{orig, dest?, brush}], marks: Set(ô) tô vòng tròn
-import { useMemo, useRef, useState } from 'react'
-import { useStore } from '../lib/store'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 const CELL = 50, M = 30, MY = 50 // MY: chừa chỗ cho hàng số cột trên/dưới
 const W = M * 2 + CELL * 8, H = MY * 2 + CELL * 9
@@ -27,7 +26,11 @@ function parseFen(fen) {
 }
 
 export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, lastMove, check, shapes = [], marks, big = false }) {
-  const style = useStore((s) => s.settings.xqPieceStyle || 'viet')
+  // Quân luôn hiện chữ Hán; chạm vào quân (hoặc rê chuột lên) thì hiện tên tiếng Việt
+  const [peek, setPeek] = useState(null)
+  const [hover, setHover] = useState(null)
+  const peekTimer = useRef(null)
+  useEffect(() => () => clearTimeout(peekTimer.current), [])
   const pieces = useMemo(() => parseFen(fen), [fen])
   const [sel, setSel] = useState(null)
   const [drag, setDrag] = useState(null) // { from, x, y }
@@ -59,9 +62,10 @@ export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, l
   }
   const down = (e) => {
     const [x, y] = toSvg(e), sq = sqAt(x, y)
+    if (sq && pieces[sq]) { setPeek(sq); clearTimeout(peekTimer.current); peekTimer.current = setTimeout(() => setPeek(null), 1800) }
     if (canMove && sq && dests.has(sq)) { setDrag({ from: sq, x, y, moved: false }); e.currentTarget.setPointerCapture?.(e.pointerId) }
   }
-  const move = (e) => { if (!drag) return; const [x, y] = toSvg(e); setDrag((d) => ({ ...d, x, y, moved: d.moved || Math.hypot(x - xy(d.from)[0], y - xy(d.from)[1]) > 12 })) }
+  const move = (e) => { if (e.pointerType === 'mouse') { const [hx, hy] = toSvg(e); const h = sqAt(hx, hy); setHover(h && pieces[h] ? h : null) } if (!drag) return; const [x, y] = toSvg(e); setDrag((d) => ({ ...d, x, y, moved: d.moved || Math.hypot(x - xy(d.from)[0], y - xy(d.from)[1]) > 12 })) }
   const up = (e) => {
     const [x, y] = toSvg(e), sq = sqAt(x, y)
     if (drag && drag.moved) {
@@ -98,13 +102,13 @@ export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, l
   }
   const piece = (sq, p, x, y, ghost) => {
     const red = p.color === 'w'
-    const label = style === 'han' ? HAN[p.color][p.type] : VI[p.type]
-    const fs = style === 'han' ? 26 : label.length <= 3 ? 16 : 12.5
+    const label = HAN[p.color][p.type]
+    const fs = 26
     return (
       <g key={sq + (ghost ? 'g' : '')} transform={`translate(${x},${y})`} style={{ pointerEvents: 'none' }} opacity={ghost ? 0.35 : 1}>
         <circle r="22" fill="#f8e7c4" stroke={red ? '#b91c1c' : '#1f2937'} strokeWidth="2.5" />
         <circle r="18" fill="none" stroke={red ? '#b91c1c' : '#1f2937'} strokeWidth="1" />
-        <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="700" fill={red ? '#b91c1c' : '#111827'} style={{ fontFamily: style === 'han' ? '"Noto Serif SC","Songti SC",serif' : 'inherit' }}>{label}</text>
+        <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="700" fill={red ? '#b91c1c' : '#111827'} style={{ fontFamily: '"Noto Serif TC","Noto Serif SC","Songti TC","PMingLiU",serif' }}>{label}</text>
       </g>
     )
   }
@@ -112,7 +116,7 @@ export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, l
   return (
     <div className={`w-full select-none ${big ? 'max-w-[min(94vw,calc((100vh-130px)*0.84),640px)]' : 'max-w-[min(92vw,520px)]'}`}>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="w-full touch-none rounded-xl" style={{ background: '#e9c88f' }}
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={() => setDrag(null)}>
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={() => { setDrag(null); setHover(null) }}>
         <g stroke="#5b3a1a" strokeWidth="1.4">{lines}{palace(0)}{palace(7)}</g>
         <rect x={M} y={MY} width={CELL * 8} height={CELL * 9} fill="none" stroke="#5b3a1a" strokeWidth="2.5" />
         <text x={M + 2 * CELL} y={MY + 4.5 * CELL + 7} textAnchor="middle" fontSize="20" fill="#5b3a1a" opacity="0.7">楚 河</text>
@@ -127,6 +131,21 @@ export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, l
         {[...markSet].map((sq) => { const [x, y] = xy(sq); return <circle key={'m' + sq} cx={x} cy={y} r="24" fill="none" stroke={BRUSH.blue} strokeWidth="4" opacity="0.85" /> })}
         {shapes.map(arrow)}
         {drag?.moved && pieces[drag.from] && piece('drag', pieces[drag.from], drag.x, drag.y)}
+        {(() => {
+          const sq = drag?.moved ? null : peek || hover
+          const p = sq && pieces[sq]
+          if (!p) return null
+          const [x, y] = xy(sq), text = `${VI[p.type]} ${p.color === 'w' ? 'Đỏ' : 'Đen'}`
+          const w = text.length * 10 + 24, below = y < MY + CELL
+          const by = below ? y + 28 : y - 58
+          const bx = Math.min(Math.max(x - w / 2, 4), W - w - 4)
+          return (
+            <g style={{ pointerEvents: 'none' }}>
+              <rect x={bx} y={by} width={w} height="30" rx="8" fill="#1f2937" opacity="0.92" />
+              <text x={bx + w / 2} y={by + 21} textAnchor="middle" fontSize="17" fontWeight="700" fill={p.color === 'w' ? '#fca5a5' : '#f8fafc'}>{text}</text>
+            </g>
+          )
+        })()}
       </svg>
     </div>
   )
