@@ -32,7 +32,7 @@ export function MoveList({ moves, icon, firstLabel, secondLabel, empty = 'Chưa 
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight }, [moves.length])
   const rows = []
   for (let i = 0; i < moves.length; i += 2) rows.push([moves[i], moves[i + 1]])
-  const cell = (m, isLast) => m ? (
+  const cell = (m, isLast) => m === null ? <span className="px-2 text-slate-400">…</span> : m ? (
     <span className={`flex items-center gap-2 rounded-lg px-2 py-1 ${isLast ? 'bg-indigo-100 font-semibold text-indigo-800' : ''}`}>{icon(m)}<span>{m.text}</span></span>
   ) : null
   return (
