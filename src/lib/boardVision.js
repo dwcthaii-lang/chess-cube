@@ -93,20 +93,24 @@ function silhouette({ px, N }, bg, tol = 42, clearCorners = true, other = null) 
   for (let i = 0; i < N; i++) for (const p of [i, (N - 1) * N + i, i * N, i * N + N - 1]) if (near[p] && !out[p]) { out[p] = 1; st.push(p) }
   while (st.length) { const p = st.pop(), x = p % N, y = (p / N) | 0; for (const q of [x > 0 && p - 1, x < N - 1 && p + 1, y > 0 && p - N, y < N - 1 && p + N]) if (q !== false && near[q] && !out[q]) { out[q] = 1; st.push(q) } }
   // thành phần lớn nhất của phần không phải nền
-  const lab = new Int32Array(N * N).fill(-1); let bestL = -1, bestN = 0, cur = 0
+  const lab = new Int32Array(N * N).fill(-1), sizes = []; let bestL = -1, bestN = 0, cur = 0
   for (let s0 = 0; s0 < N * N; s0++) {
     if (out[s0] || lab[s0] >= 0) continue
     let n = 0; const q = [s0]; lab[s0] = cur
     while (q.length) { const p = q.pop(); n++; const x = p % N, y = (p / N) | 0; for (const r of [x > 0 && p - 1, x < N - 1 && p + 1, y > 0 && p - N, y < N - 1 && p + N]) if (r !== false && !out[r] && lab[r] < 0) { lab[r] = cur; q.push(r) } }
+    sizes.push(n)
     if (n > bestN) { bestN = n; bestL = cur }
     cur++
   }
   let sil = new Uint8Array(N * N)
-  for (let i = 0; i < N * N; i++) sil[i] = lab[i] === bestL && bestL >= 0 ? 1 : 0
+  // giữ cả các mảnh lớn khác (quân đen có vạch trắng bên trong – vd đế Tượng – bị cắt làm nhiều mảnh)
+  const keep = sizes.map((n) => n >= bestN * 0.15)
+  let total = 0
+  for (let i = 0; i < N * N; i++) { sil[i] = lab[i] >= 0 && keep[lab[i]] ? 1 : 0; total += sil[i] }
   // "đóng" hình: lấp khe hẹp (vd khe trên mũ Tượng) để so hình dáng tổng thể
   const morph = (src, grow, r = 2) => { const d = new Uint8Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = grow ? 0 : 1; for (let dy = -r; dy <= r && (grow ? !v : v); dy++) for (let dx = -r; dx <= r; dx++) { const yy = y + dy, xx = x + dx; const q = yy < 0 || yy >= N || xx < 0 || xx >= N ? 0 : src[yy * N + xx]; if (grow && q) { v = 1; break } if (!grow && !q) { v = 0; break } } d[y * N + x] = v } return d }
   sil = morph(morph(sil, true), false)
-  return { sil, area: bestN / (N * N) }
+  return { sil, area: total / (N * N) }
 }
 
 function shapeOf(sil, N) {
@@ -131,8 +135,16 @@ function shapeOf(sil, N) {
   let L = 0, R = 0; const cx = (x0 + x1) / 2
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (sil[y * N + x]) { if (x < cx) L++; else if (x > cx) R++ }
   // độ đối xứng trái-phải (Mã lệch hẳn một bên, các quân khác gần đối xứng)
+  // lấy trục là trọng tâm (không phải tâm khung bao) và bỏ phần đế 15% dưới cùng – để chữ toạ độ dính vào đế không làm lệch
+  let mx = 0, mn = 0
+  const yEnd = y0 + Math.floor(bh * 0.85)
+  for (let y = y0; y < yEnd; y++) for (let x = x0; x <= x1; x++) if (sil[y * N + x]) { mx += x; mn++ }
+  const ax = mn ? mx / mn : (x0 + x1) / 2
   let si = 0, su = 0
-  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const a = g[j * G + i], m = g[j * G + G - 1 - i]; si += Math.min(a, m); su += Math.max(a, m) }
+  for (let y = y0; y < yEnd; y++) for (let x = x0; x <= x1; x++) {
+    const a = sil[y * N + x], xm = Math.round(2 * ax - x), m = xm >= 0 && xm < N ? sil[y * N + xm] : 0
+    si += Math.min(a, m); su += Math.max(a, m)
+  }
   return { g, h: bh / N, w: bw / N, aspect: bw / bh, prof, runs, asym: (L - R) / Math.max(1, L + R), sym: si / Math.max(1e-6, su) }
 }
 
@@ -171,7 +183,7 @@ function rankTypes(shape, T) {
     let pd = 0; for (let k = 0; k < 12; k++) pd += Math.abs(shape.prof[k] - t.prof[k]); pd /= 12
     let top = 0; for (let k = 0; k < 3; k++) top += Math.abs(shape.prof[k] - t.prof[k]); top /= 3
     const cost = 0.6 * (1 - inter / Math.max(1e-6, uni)) + 1.2 * pd + 0.8 * top + 1.5 * Math.abs(shape.hr - t.hr) +
-      0.5 * Math.abs(Math.log(shape.aspect / t.aspect)) + 0.05 * Math.min(3, Math.abs(Math.min(shape.runs, 5) - Math.min(t.runs, 5))) + 1.0 * Math.abs(topHeavy(shape.prof) - topHeavy(t.prof)) + 2.0 * Math.abs(shape.sym - t.sym)
+      0.5 * Math.abs(Math.log(shape.aspect / t.aspect)) + 0.05 * Math.min(3, Math.abs(Math.min(shape.runs, 5) - Math.min(t.runs, 5))) + 1.0 * Math.abs(topHeavy(shape.prof) - topHeavy(t.prof)) + 4.0 * Math.abs(shape.sym - t.sym)
     by[t.t] = Math.min(by[t.t] ?? Infinity, cost)
   }
   return by
@@ -179,7 +191,7 @@ function rankTypes(shape, T) {
 
 // ───── Toàn bộ: ảnh → FEN (phần xếp quân) ─────
 // box: {x,y,size} (nếu bỏ trống thì tự tìm). flip: true nếu bên Đen ở dưới (tự đoán nếu undefined)
-export async function recognize(img, { box, flip } = {}) {
+export async function recognize(img, { box, flip, debug } = {}) {
   box = box || findBoard(img)
   if (!box) throw new Error('Không tìm thấy bàn cờ trong ảnh')
   const T = await templates()
@@ -213,15 +225,37 @@ export async function recognize(img, { box, flip } = {}) {
     const color = c.light > thr ? 'w' : 'b'
     const costs = rankTypes(c.sh, T)
     const t = Object.keys(costs).sort((a, b) => costs[a] - costs[b])[0]
-    return { color, t, costs }
+    return { color, t, costs, h: c.sh.h }
   })
+  // Tốt là quân thấp nhất ở hầu hết các bộ quân: quân nào cao hẳn hơn chiều cao Tốt của chính ảnh này thì không phải Tốt
+  const ph = grid.filter((g) => g && g.t === 'p').map((g) => g.h).sort((a, b) => a - b)
+  if (ph.length >= 3) {
+    const pawnH = ph[Math.floor(ph.length * 0.3)]
+    grid.forEach((g) => {
+      if (!g) return
+      if (g.h > pawnH * 1.1) { g.costs.p += 1; if (g.t === 'p') g.t = secondBest(g.costs, 'p') }
+    })
+  }
   // hướng bàn: Trắng thường ở dưới; nếu đa số quân Trắng ở nửa trên thì là bàn lật
   if (flip === undefined) {
     let top = 0, bottom = 0
     grid.forEach((p, i) => { if (p?.color === 'w') { if (i < 32) top++; else bottom++ } })
     flip = top > bottom
   }
+  grid.forEach((g) => g && (g.t0 = g.t))
   fixByRules(grid)
+  // ô "chưa chắc": nước thứ hai gần bằng, phải sửa theo luật, hoặc màu quân lưng chừng → người dùng nên kiểm tra kỹ
+  const unsure = []
+  grid.forEach((g, i) => {
+    if (!g) return
+    const edge = i < 8 || i >= 56
+    const alt = Object.keys(g.costs).filter((t) => t !== g.t && (g.t === 'k' || t !== 'k') && !(edge && t === 'p'))
+    const margin = Math.min(...alt.map((t) => g.costs[t])) - g.costs[g.t]
+    if (g.t !== g.t0 || margin < 0.15 || Math.abs(cells[i].light - thr) < 25) {
+      const r = i >> 3, f = i & 7
+      unsure.push(flip ? 'abcdefgh'[7 - f] + (r + 1) : 'abcdefgh'[f] + (8 - r))
+    }
+  })
   // lưới theo góc nhìn ảnh → FEN (hàng 8 ở trên)
   const at = (r, f) => (flip ? grid[(7 - r) * 8 + (7 - f)] : grid[r * 8 + f])
   const rows = []
@@ -231,7 +265,7 @@ export async function recognize(img, { box, flip } = {}) {
     if (e) row += e
     rows.push(row)
   }
-  return { placement: rows.join('/'), box, flip, count: pcs.length }
+  return { placement: rows.join('/'), box, flip, count: pcs.length, unsure, ...(debug ? { debug: { grid: grid.map((g, i) => g && { i, color: g.color, t: g.t, costs: g.costs, light: cells[i].light, sil: Array.from({ length: 28 }, (_, y) => Array.from({ length: 28 }, (_, x) => (cells[i].sil[(y * 2) * 56 + x * 2] ? '#' : '.')).join('')).join('\n'), sh: { hr: cells[i].sh.hr, aspect: cells[i].sh.aspect, runs: cells[i].sh.runs, sym: cells[i].sh.sym, prof: [...cells[i].sh.prof] } }), templates: T.map((t) => ({ t: t.t, color: t.color, hr: t.hr, aspect: t.aspect, runs: t.runs, sym: t.sym, prof: [...t.prof] })) } } : {}) }
 }
 
 // Sửa theo luật: mỗi bên đúng 1 Vua, không quá 1 Hậu nếu còn đủ Tốt, Tốt không ở hàng biên (trong ảnh, hàng trên/dưới cùng)

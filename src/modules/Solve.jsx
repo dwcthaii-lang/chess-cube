@@ -28,7 +28,7 @@ export default function Solve() {
     try {
       const t0 = performance.now()
       const r = await recognize(data, flip === undefined ? {} : { flip })
-      setRead({ placement: r.placement, flip: r.flip, count: r.count || 0, ms: Math.round(performance.now() - t0), key: Date.now() })
+      setRead({ placement: r.placement, flip: r.flip, count: r.count || 0, unsure: r.unsure || [], ms: Math.round(performance.now() - t0), key: Date.now() })
       setStage('edit')
     } catch (e) {
       setErr((e && e.message) || 'Không đọc được ảnh')
@@ -68,14 +68,14 @@ export default function Solve() {
       <div className="card space-y-2">
         {img && <img src={img.url} alt="Ảnh thế cờ" className="max-h-64 w-full rounded-xl object-contain bg-slate-50" />}
         {err ? <div className="rounded-xl bg-amber-50 p-2.5 text-sm text-amber-800">⚠️ {err} – hãy tự xếp quân theo ảnh.</div>
-          : img && <div className="text-sm text-slate-600">🔎 Đã đọc được <b>{read.count}</b> quân. <b>So kỹ với ảnh</b> và sửa chỗ sai (kéo quân, hoặc chọn quân ở khay rồi bấm ô) trước khi nhờ Stockfish.</div>}
+          : img && <div className="text-sm text-slate-600">🔎 Đã đọc được <b>{read.count}</b> quân. <b>So kỹ với ảnh</b> và sửa chỗ sai (kéo quân, hoặc chọn quân ở khay rồi bấm ô) trước khi nhờ Stockfish.{read.unsure?.length ? <> Các ô <b className="text-amber-600">khoanh vàng</b> ({read.unsure.join(', ')}) là chỗ app chưa chắc, xem kỹ nhất.</> : null}</div>}
         {img && !err && <button className="btn-ghost !py-1.5 text-sm" disabled={busy} onClick={() => runRecognize(img.data, !read.flip)}>🔄 Bàn bị ngược? Đọc lại với {read.flip ? 'Trắng' : 'Đen'} ở dưới</button>}
       </div>
     )
     return (
       <div>
         <PageHeader title="📷 Giải thế cờ từ ảnh · Kiểm tra thế cờ" subtitle="Chọn bên bạn cầm và bên đi tiếp, rồi bấm “Nhờ Stockfish giải”." />
-        <BoardEditor key={read.key} initialFen={`${read.placement} ${read.turn || me}`} initialColor={me} aside={aside}
+        <BoardEditor key={read.key} marks={read.unsure} initialFen={`${read.placement} ${read.turn || me}`} initialColor={me} aside={aside}
           title="✏️ Thế cờ đọc từ ảnh" startLabel="🤖 Nhờ Stockfish giải" opponentHint="Stockfish chỉ nước cho bên bạn; nước của đối thủ thì bạn nhập lại."
           onCancel={() => { setStage('upload'); setRead(null) }}
           onStart={({ fen, color }) => { setGame({ fen, color, key: Date.now() }); setStage('coach') }} />
