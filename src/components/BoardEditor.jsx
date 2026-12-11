@@ -49,7 +49,8 @@ export function checkPosition(placement, turn) {
 }
 
 // aside: nội dung thêm ở đầu cột phải (vd ảnh gốc); startLabel / title / opponentHint: đổi chữ khi dùng cho trang khác
-export function BoardEditor({ initialFen, initialColor = 'w', onStart, onCancel, aside, title = '✏️ Xếp bàn cờ', startLabel = '▶ Đánh tiếp với máy', opponentHint }) {
+// marks: các ô cần kiểm tra lại (khoanh vàng; tự bỏ khi ô đó được sửa)
+export function BoardEditor({ initialFen, initialColor = 'w', onStart, onCancel, aside, marks, title = '✏️ Xếp bàn cờ', startLabel = '▶ Đánh tiếp với máy', opponentHint }) {
   const boardColor = useStore((s) => s.settings.boardColor || 'green')
   const init = (initialFen || START + ' w').split(' ')
   const [placement, setPlacement] = useState(init[0])
@@ -83,6 +84,13 @@ export function BoardEditor({ initialFen, initialColor = 'w', onStart, onCancel,
     return () => cg.current?.destroy()
   }, [])
   useEffect(() => { cg.current?.set({ orientation: me === 'w' ? 'white' : 'black' }) }, [me])
+  // khoanh vàng các ô "chưa chắc" cho tới khi người dùng sửa ô đó
+  useEffect(() => {
+    if (!cg.current || !marks?.length) return
+    const now = new Set(squaresOf(placement)), first = new Set(squaresOf(init[0]))
+    const changed = (sq) => [...now, ...first].some((x) => x.startsWith(sq + ':') && !(now.has(x) && first.has(x)))
+    cg.current.setAutoShapes(marks.filter((sq) => !changed(sq)).map((sq) => ({ orig: sq, brush: 'yellow' })))
+  }, [placement, marks])
   useEffect(() => { cg.current?.set({ movable: { free: true, color: tool === 'move' ? 'both' : undefined }, draggable: { enabled: tool === 'move' } }) }, [tool])
 
   const load = (p) => { cg.current.set({ fen: p, lastMove: undefined }); setPlacement(cg.current.getFen()) }
