@@ -17,6 +17,8 @@ export const defaultSettings = {
   xqLevel: 2, // cờ tướng: độ mạnh máy 1–8
   xqBlunderCheck: true, // cờ tướng: hỏi lại khi định đi nước hớ
   boardColor: 'green', // màu bàn cờ vua: 'green' (giống chess.com) | 'brown'
+  openingTraps: false, // đánh với máy: máy giăng bẫy khai cuộc
+  newTrapsPerDay: 3, // số bẫy khai cuộc MỚI tối đa/ngày
   inspection: true, // 15 giây quan sát trước khi bấm giờ Rubik
 }
 

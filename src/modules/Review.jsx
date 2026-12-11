@@ -7,6 +7,7 @@ import { PageHeader } from '../components/ui'
 const GROUPS = [
   ['puzzle', '🧩 Ôn thế cờ', 'giải lại các bài từng sai / nước hớ của bạn', '#/puzzles/review'],
   ['calc', '🧠 Ôn tính nước', 'tính lại chuỗi nước', '#/calc/review'],
+  ['trap', '🪤 Ôn bẫy khai cuộc', 'tìm nước hoá giải bẫy đã gặp', '#/traps/review'],
   ['xqpuzzle', '🧩 Ôn thế cờ tướng', 'giải lại các bài cờ tướng từng sai / nước hớ của bạn', '#/xq-puzzles/review'],
   ['xqcalc', '🧠 Ôn tính nước cờ tướng', 'tính lại chuỗi nước', '#/xq-calc/review'],
   ['alg', '🧊 Ôn công thức Rubik', 'nhìn trường hợp → nhớ công thức', '#/algs/review'],

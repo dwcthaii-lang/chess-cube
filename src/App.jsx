@@ -17,6 +17,7 @@ import Timer from './modules/Timer'
 import Learn from './modules/Learn'
 import Algs from './modules/Algs'
 import Settings from './modules/Settings'
+import Traps from './modules/Traps'
 
 const NAV = [
   { path: '', label: 'Tổng quan', short: 'Tổng quan', icon: '📊', main: true },
@@ -26,6 +27,7 @@ const NAV = [
   { path: 'puzzles', label: 'Thế cờ chiến thuật', short: 'Thế cờ', icon: '🧩', main: true },
   { path: 'calc', label: 'Luyện tính nước', more: 'Cờ vua · Tính nước', short: 'Tính nước', icon: '🧠' },
   { path: 'play', label: 'Đánh với máy', more: 'Cờ vua · Đánh với máy', short: 'Đánh máy', icon: '🤖' },
+  { path: 'traps', label: 'Bẫy khai cuộc', more: 'Cờ vua · Bẫy khai cuộc', short: 'Bẫy', icon: '🪤' },
   { path: 'solve', label: 'Giải thế cờ từ ảnh', more: 'Cờ vua · Giải thế cờ từ ảnh', short: 'Giải ảnh', icon: '📷' },
   { group: '🏮 Cờ tướng' },
   { path: 'xq-scan', label: 'Quét nguy hiểm', more: 'Cờ tướng · Quét nguy hiểm', icon: '🔍' },
@@ -39,7 +41,7 @@ const NAV = [
   { group: '' },
   { path: 'settings', label: 'Cài đặt', short: 'Cài đặt', icon: '⚙️' },
 ]
-const CHESS = ['scan', 'puzzles', 'calc', 'play', 'solve', 'xq-scan', 'xq-puzzles', 'xq-calc', 'xq-play'] // cờ tướng tính chung thời gian luyện cờ
+const CHESS = ['scan', 'puzzles', 'calc', 'play', 'traps', 'solve', 'xq-scan', 'xq-puzzles', 'xq-calc', 'xq-play'] // cờ tướng tính chung thời gian luyện cờ
 const CUBE = ['timer', 'learn', 'algs']
 
 function useHashRoute() {
@@ -117,6 +119,7 @@ export default function App() {
     case 'puzzles': content = <Puzzles key={param || 'x'} mode={param} />; break
     case 'calc': content = <Calc key={param || 'x'} mode={param} />; break
     case 'play': content = <Play />; break
+    case 'traps': content = <Traps key={param || 'x'} mode={param} />; break
     case 'solve': content = <Solve />; break
     case 'xq-scan': content = <XqScan />; break
     case 'xq-puzzles': content = <XqPuzzles key={param || 'x'} mode={param} />; break
