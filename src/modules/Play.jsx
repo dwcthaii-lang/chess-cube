@@ -11,6 +11,8 @@ import { PageHeader } from '../components/ui'
 import { MoveList, ChessIcon, WarnToggle } from '../components/MoveList'
 import { useHotkeys } from '../lib/hotkeys'
 import { BoardEditor } from '../components/BoardEditor'
+import { trapMove, trapLive, fellInto, gameKeys, trapReport, trapsForYou } from '../lib/traps'
+import { TrapViewer, TrapInfo } from '../components/Trap'
 
 export default function Play() {
   const settings = useStore((s) => s.settings)
@@ -37,6 +39,10 @@ export default function Play() {
           <input type="checkbox" className="mt-1" checked={settings.blunderCheck} onChange={(e) => set({ blunderCheck: e.target.checked })} />
           <span><b>Kiểm tra trước khi đi</b> (đổi được ngay trong ván, phím <span className="kbd">N</span>) – nếu nước của bạn để quân bị treo hoặc cho đối phương chiếu hết, máy hỏi “Chắc chưa?”. Tắt đi khi bạn đã quen tự quét.</span>
         </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={!!settings.openingTraps} onChange={(e) => set({ openingTraps: e.target.checked })} />
+          <span><b>🪤 Bẫy khai cuộc</b> – máy giăng các bẫy chiếu hết / ăn Hậu nhanh (dù máy cầm Trắng hay Đen), đi theo cả các biến của bẫy. Lúc máy đang giăng bẫy thì “kiểm tra trước khi đi” tạm im để bẫy thật bất ngờ. Hết ván, máy chỉ ra bẫy và cách hoá giải, bẫy vào lịch ôn. <a href="#/traps" className="text-indigo-600">Xem thư viện bẫy →</a></span>
+        </label>
         <div>
           <div className="label mb-2">Màu bàn cờ</div>
           <div className="flex flex-wrap gap-2">{[['green', '🟩 Xanh lá'], ['brown', '🟫 Nâu gỗ']].map(([k, l]) => <button key={k} onClick={() => set({ boardColor: k })} className={(settings.boardColor || 'green') === k ? 'btn-primary !py-1' : 'btn-ghost !py-1'}>{l}</button>)}</div>
@@ -53,7 +59,7 @@ export default function Play() {
           <div className="label mb-2">Ván gần đây</div>
           {games.slice(0, 10).map((g, i) => (
             <div key={i} className="flex justify-between border-b border-slate-100 py-1 text-sm last:border-0">
-              <span>{new Date(g.at).toLocaleString('vi-VN')} · {colorVi(g.color)} · mức {g.level}{g.setup ? ' · ✏️ thế tự xếp' : ''}</span>
+              <span>{new Date(g.at).toLocaleString('vi-VN')} · {colorVi(g.color)} · mức {g.level}{g.setup ? ' · ✏️ thế tự xếp' : ''}{g.traps?.length ? ` · 🪤 ${g.traps.map((x) => (x.status === 'fell' ? 'sa bẫy' : x.status === 'dodged' ? 'né bẫy' : 'rẽ sớm')).join(', ')}` : ''}</span>
               <span>{g.result} {g.blunders != null && <span className="text-slate-500">· {g.blunders} nước hớ</span>}</span>
             </div>
           ))}
@@ -76,6 +82,11 @@ function Game({ color, startFen, onExit, onRestart }) {
   const [over, setOver] = useState(null)
   const [review, setReview] = useState(null)
   const level = settings.engineLevel
+  const engineSide = color === 'w' ? 'b' : 'w'
+  const traps = useState(() => !!settings.openingTraps && !startFen)[0] // chế độ bẫy (cố định trong ván; thế tự xếp thì không)
+  const used = useRef([]) // các bẫy máy đã giăng trong ván
+  const active = useRef(null)
+  const [trapRes, setTrapRes] = useState(null)
   const orient = color === 'w' ? 'white' : 'black'
 
   const sync = () => { setFen(chess.fen()); const h = chess.history({ verbose: true }); const m = h[h.length - 1]; setLast(m ? [m.from, m.to] : null); if (chess.isGameOver()) endGame() }
@@ -85,7 +96,15 @@ function Game({ color, startFen, onExit, onRestart }) {
     else if (chess.isCheckmate()) result = chess.turn() === color ? 'Thua (bị chiếu hết)' : 'Thắng (chiếu hết) 🎉'
     else result = 'Hoà'
     setOver(result)
-    update((s) => { s.games.unshift({ at: Date.now(), color, level, result, pgn: chess.pgn(), takebacks, setup: !!startFen }); s.games = s.games.slice(0, 100) })
+    let tr = null
+    if (traps && used.current.length && trapReport(gameKeys(chess), used.current).length) {
+      const keys = gameKeys(chess)
+      tr = { list: trapReport(keys, used.current), mine: trapsForYou(keys, color) }
+      // bẫy đã gặp → lịch ôn: sa bẫy = ôn ngày mai, né được = giãn ra, rẽ sớm = học như bài mới
+      tr.list.forEach((x) => scheduleReview('trap', x.id, x.status === 'fell' ? 1 : x.status === 'dodged' ? 4 : 2, x.trap.name))
+      setTrapRes(tr)
+    }
+    update((s) => { s.games.unshift({ at: Date.now(), color, level, result, pgn: chess.pgn(), takebacks, setup: !!startFen, traps: tr?.list.map((x) => ({ id: x.id, status: x.status })) }); s.games = s.games.slice(0, 100) })
     logHistory('chess', `Ván với máy mức ${level}: ${result}`)
   }
 
@@ -94,7 +113,16 @@ function Game({ color, startFen, onExit, onRestart }) {
     if (over || chess.turn() === color || chess.isGameOver()) return
     let alive = true
     setThinking(true)
-    bestMove(chess.fen(), level).then((u) => {
+    // chế độ bẫy: còn trên biến bẫy thì đi theo bẫy; đã sa bẫy thì máy đánh hết sức để kết thúc
+    const tm = traps && chess.history().length < 40 ? trapMove(chess.fen(), engineSide, active.current) : null
+    if (tm) {
+      active.current = tm.trapId
+      if (!used.current.includes(tm.trapId)) used.current.push(tm.trapId)
+      const t = setTimeout(() => { if (!alive) return; chess.move(tm.san); setThinking(false); sync() }, 450)
+      return () => { alive = false; clearTimeout(t) }
+    }
+    const sprung = traps && used.current.length && fellInto(gameKeys(chess), used.current)
+    bestMove(chess.fen(), sprung ? 8 : level).then((u) => {
       if (!alive) return
       setTimeout(() => { if (!alive) return; moveUci(chess, u); setThinking(false); sync() }, 250)
     })
@@ -107,6 +135,7 @@ function Game({ color, startFen, onExit, onRestart }) {
     const pc = chess.get(from)
     const u = from + to + (pc?.type === 'p' && (to[1] === '8' || to[1] === '1') ? 'q' : '')
     if (!settings.blunderCheck) return commit(u)
+    if (traps && active.current && trapLive(chess.fen(), active.current)) return commit(u) // đang trong bẫy: không nhắc
     // kiểm tra nhanh bằng luật + máy (độ sâu thấp)
     setChecking(true)
     const notes = dangerAfter(chess.fen(), u)
@@ -170,9 +199,39 @@ function Game({ color, startFen, onExit, onRestart }) {
               {over && <button className="btn-ghost" onClick={onExit}>Ván mới</button>}
             </div>
           </div>
+          {trapRes && <TrapResult res={trapRes} color={color} />}
+          {over && traps && !trapRes && <div className="card text-sm text-slate-600">🪤 Ván này bạn đi khai cuộc ngoài các biến bẫy nên máy không giăng được bẫy nào. Thử mở 1.e4 / 1.d4 (cầm Trắng) hoặc đáp 1…e5 / 1…c6 (cầm Đen).</div>}
           {review && <GameReview pgn={chess.pgn()} startFen={startFen} color={color} onResult={(n) => update((s) => { if (s.games[0]) s.games[0].blunders = n })} />}
         </div>
       </div>
+    </div>
+  )
+}
+
+// Sau ván ở chế độ bẫy: bẫy nào máy đã giăng, bạn sa bẫy / né được, và cách hoá giải
+function TrapResult({ res, color }) {
+  const [open, setOpen] = useState(0)
+  const ST = { fell: ['❌ Bạn đã sa bẫy', 'text-rose-700'], dodged: ['✅ Bạn đã né được bẫy', 'text-emerald-700'], early: ['↪️ Bạn rẽ khỏi biến trước khi tới chỗ nguy hiểm', 'text-slate-600'] }
+  return (
+    <div className="card space-y-3">
+      <div className="font-semibold">🪤 Bẫy khai cuộc trong ván này</div>
+      {res.list.map((x, i) => (
+        <div key={x.id} className="space-y-2 rounded-xl border border-slate-200 p-3">
+          <button className="w-full text-left" onClick={() => setOpen(open === i ? -1 : i)}>
+            <b>{x.trap.name}</b> <span className="text-xs text-slate-500">({open === i ? 'thu gọn' : 'xem'})</span>
+            <div className={`text-sm ${ST[x.status][1]}`}>{ST[x.status][0]}{x.status !== 'early' ? ` – nước nguy hiểm là ${x.line.san[x.line.mistake]}??, nên đi ${x.line.safe.slice(0, 3).join(' / ')}` : ''}</div>
+          </button>
+          {open === i && <><TrapViewer trap={x.trap} li={x.li} small /><TrapInfo trap={x.trap} /></>}
+          <a className="text-sm text-indigo-600" href={`#/traps/${x.id}`}>🛡️ Luyện hoá giải bẫy này →</a>
+        </div>
+      ))}
+      {res.mine.length > 0 && (
+        <div className="rounded-xl bg-indigo-50 p-3 text-sm">
+          <b>🎯 Bẫy {color === 'w' ? 'Trắng' : 'Đen'} (bạn) có thể giăng với khai cuộc này:</b>
+          {res.mine.map((t) => <div key={t.id}>• <a className="text-indigo-700 underline" href={`#/traps/${t.id}`}>{t.name}</a></div>)}
+        </div>
+      )}
+      <div className="text-xs text-indigo-700">📅 Các bẫy trên đã vào lịch ôn (bẫy bạn sa vào sẽ quay lại ngày mai).</div>
     </div>
   )
 }

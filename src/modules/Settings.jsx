@@ -34,6 +34,7 @@ export default function Settings() {
       <div className="card grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={`Mục tiêu mỗi ngày: ${s.dailyGoalMin} phút`}><input type="range" min="10" max="90" step="5" value={s.dailyGoalMin} onChange={(e) => set({ dailyGoalMin: Number(e.target.value) })} className="w-full" /></Field>
         <Field label={`Thế cờ MỚI/ngày: ${s.newPuzzlesPerDay}`} hint="Bài ôn luôn được ưu tiên trước"><input type="range" min="3" max="40" value={s.newPuzzlesPerDay} onChange={(e) => set({ newPuzzlesPerDay: Number(e.target.value) })} className="w-full" /></Field>
+        <Field label={`Bẫy khai cuộc MỚI/ngày: ${s.newTrapsPerDay ?? 3}`} hint="Bẫy gặp khi đánh với máy luôn vào lịch ôn"><input type="range" min="1" max="10" value={s.newTrapsPerDay ?? 3} onChange={(e) => set({ newTrapsPerDay: Number(e.target.value) })} className="w-full" /></Field>
         <Field label={`Thế cờ tướng MỚI/ngày: ${s.newXqPerDay ?? 10}`} hint="Bài ôn luôn được ưu tiên trước"><input type="range" min="3" max="40" value={s.newXqPerDay ?? 10} onChange={(e) => set({ newXqPerDay: Number(e.target.value) })} className="w-full" /></Field>
         <Field label={`Công thức Rubik MỚI/ngày: ${s.newAlgsPerDay}`} hint="2–4 là vừa để nhớ lâu"><input type="range" min="1" max="10" value={s.newAlgsPerDay} onChange={(e) => set({ newAlgsPerDay: Number(e.target.value) })} className="w-full" /></Field>
       </div>

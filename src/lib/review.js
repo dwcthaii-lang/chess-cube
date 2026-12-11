@@ -8,6 +8,7 @@ export const REVIEW_TYPES = {
   puzzle: { label: 'Thế cờ', icon: '🧩', href: () => '#/puzzles/review' },
   calc: { label: 'Tính nước', icon: '🧠', href: () => '#/calc/review' },
   scan: { label: 'Quét nguy hiểm', icon: '🔍', href: () => '#/scan' },
+  trap: { label: 'Bẫy khai cuộc', icon: '🪤', href: () => '#/traps/review' },
   xqpuzzle: { label: 'Thế cờ tướng', icon: '🧩', href: () => '#/xq-puzzles/review' },
   xqcalc: { label: 'Tính nước cờ tướng', icon: '🧠', href: () => '#/xq-calc/review' },
   xqscan: { label: 'Cờ tướng: quét nguy hiểm', icon: '🔍', href: () => '#/xq-scan' },
