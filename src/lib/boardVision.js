@@ -175,6 +175,14 @@ async function templates() {
 // quân rộng nhất ở phần trên (Hậu, Vua) hay ở chân đế (Xe, Tượng, Tốt)
 const topHeavy = (p) => Math.max(p[1], p[2], p[3], p[4]) - Math.max(p[8], p[9], p[10], p[11])
 
+// khoảng cách hình dáng giữa hai quân TRONG CÙNG một ảnh (cùng bộ quân → cùng loại thì gần như trùng nhau)
+function shapeDist(a, b) {
+  let inter = 0, uni = 0
+  for (let i = 0; i < G * G; i++) { inter += Math.min(a.g[i], b.g[i]); uni += Math.max(a.g[i], b.g[i]) }
+  let pd = 0; for (let k = 0; k < 12; k++) pd += Math.abs(a.prof[k] - b.prof[k]); pd /= 12
+  return (1 - inter / Math.max(1e-6, uni)) + pd + 2 * Math.abs(a.hr - b.hr) + Math.abs(a.sym - b.sym) + 0.5 * Math.abs(Math.log(a.aspect / b.aspect))
+}
+
 function rankTypes(shape, T) {
   const by = {}
   for (const t of T) {
@@ -236,6 +244,22 @@ export async function recognize(img, { box, flip, debug } = {}) {
       if (g.h > pawnH * 1.1) { g.costs.p += 1; if (g.t === 'p') g.t = secondBest(g.costs, 'p') }
     })
   }
+  // Cùng một ảnh thì cùng một bộ quân: các quân cùng loại có hình gần như trùng nhau.
+  // Mỗi quân lấy trung bình "độ giống mẫu" của các quân trông giống nó (có trọng số) → quân nào lỡ giống mẫu sai
+  // (vd 1 Tượng hơi giống Mã) sẽ được các Tượng khác kéo về đúng loại.
+  const idx = grid.map((g, i) => (g ? i : -1)).filter((i) => i >= 0)
+  const raw = idx.map((i) => ({ ...grid[i].costs }))
+  idx.forEach((i, a) => {
+    const acc = {}, wsum = idx.reduce((sum, j, b) => {
+      const d = i === j ? 0 : shapeDist(cells[i].sh, cells[j].sh)
+      const w = Math.exp(-((d / 0.22) ** 2))
+      for (const t in raw[b]) acc[t] = (acc[t] || 0) + w * raw[b][t]
+      return sum + w
+    }, 0)
+    for (const t in acc) acc[t] /= wsum
+    grid[i].costs = acc
+    grid[i].t = Object.keys(acc).sort((x, y) => acc[x] - acc[y])[0]
+  })
   // hướng bàn: Trắng thường ở dưới; nếu đa số quân Trắng ở nửa trên thì là bàn lật
   if (flip === undefined) {
     let top = 0, bottom = 0
@@ -265,7 +289,7 @@ export async function recognize(img, { box, flip, debug } = {}) {
     if (e) row += e
     rows.push(row)
   }
-  return { placement: rows.join('/'), box, flip, count: pcs.length, unsure, ...(debug ? { debug: { grid: grid.map((g, i) => g && { i, color: g.color, t: g.t, costs: g.costs, light: cells[i].light, sil: Array.from({ length: 28 }, (_, y) => Array.from({ length: 28 }, (_, x) => (cells[i].sil[(y * 2) * 56 + x * 2] ? '#' : '.')).join('')).join('\n'), sh: { hr: cells[i].sh.hr, aspect: cells[i].sh.aspect, runs: cells[i].sh.runs, sym: cells[i].sh.sym, prof: [...cells[i].sh.prof] } }), templates: T.map((t) => ({ t: t.t, color: t.color, hr: t.hr, aspect: t.aspect, runs: t.runs, sym: t.sym, prof: [...t.prof] })) } } : {}) }
+  return { placement: rows.join('/'), box, flip, count: pcs.length, unsure, ...(debug ? { debug: { dist: grid.map((a, i) => a && grid.map((b, j) => b && shapeDist(cells[i].sh, cells[j].sh))), grid: grid.map((g, i) => g && { i, color: g.color, t: g.t, costs: g.costs, light: cells[i].light, sil: Array.from({ length: 28 }, (_, y) => Array.from({ length: 28 }, (_, x) => (cells[i].sil[(y * 2) * 56 + x * 2] ? '#' : '.')).join('')).join('\n'), sh: { hr: cells[i].sh.hr, aspect: cells[i].sh.aspect, runs: cells[i].sh.runs, sym: cells[i].sh.sym, prof: [...cells[i].sh.prof] } }), templates: T.map((t) => ({ t: t.t, color: t.color, hr: t.hr, aspect: t.aspect, runs: t.runs, sym: t.sym, prof: [...t.prof] })) } } : {}) }
 }
 
 // Sửa theo luật: mỗi bên đúng 1 Vua, không quá 1 Hậu nếu còn đủ Tốt, Tốt không ở hàng biên (trong ảnh, hàng trên/dưới cùng)

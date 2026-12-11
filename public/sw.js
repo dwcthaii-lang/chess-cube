@@ -1,6 +1,6 @@
 // Service worker: cache giao diện để mở nhanh & dùng được khi mạng chập chờn.
 // Không cache các lệnh gọi API AI (Gemini/OpenAI).
-const CACHE = 'chess-cube-v1'
+const CACHE = 'chess-cube-v2'
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png']
 
 self.addEventListener('install', (e) => {
@@ -20,7 +20,8 @@ self.addEventListener('fetch', (e) => {
   // Trang HTML: ưu tiên mạng (để nhận bản mới), lỗi mạng thì dùng cache
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      // no-cache: luôn hỏi lại máy chủ (GitHub Pages cho trình duyệt giữ HTML 10 phút → dễ dính bản cũ sau khi cập nhật)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res })
         .catch(() => caches.match('./index.html'))
     )
