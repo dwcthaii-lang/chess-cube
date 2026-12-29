@@ -14,6 +14,7 @@ export const defaultSettings = {
   engineLevel: 3, // 1–8: độ mạnh máy khi đánh
   blunderCheck: true, // hỏi lại khi định đi nước hớ (đánh với máy)
   newXqPerDay: 10, // cờ tướng: số thế cờ MỚI tối đa/ngày
+  newXqLessonsPerDay: 3, // cờ tướng: số bài học MỚI gợi ý mỗi ngày
   xqLevel: 2, // cờ tướng: độ mạnh máy 1–8
   xqBlunderCheck: true, // cờ tướng: hỏi lại khi định đi nước hớ
   boardColor: 'green', // màu bàn cờ vua: 'green' (giống chess.com) | 'brown'
@@ -29,6 +30,7 @@ const initial = {
   scans: { n: 0, ok: 0 }, // thống kê quét nguy hiểm
   games: [], // ván đánh với máy: { at, result, level, blunders, pgn }
   xqPuzzles: {}, // cờ tướng: id -> { attempts, solved, lastAt, data (nước hớ của bạn) }
+  xqLessons: {}, // cờ tướng: bài học đã hoàn thành: id -> date
   xqScans: { n: 0, ok: 0 }, // cờ tướng: thống kê quét nguy hiểm
   xqGames: [], // cờ tướng: ván với máy { at, color, level, result, moves, blunders }
   solves: { '222': [], '333': [], '444': [] }, // giải Rubik: { t (ms), penalty: ''|'+2'|'DNF', scramble, at }

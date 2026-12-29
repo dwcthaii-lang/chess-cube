@@ -12,6 +12,7 @@ export const REVIEW_TYPES = {
   xqpuzzle: { label: 'Thế cờ tướng', icon: '🧩', href: () => '#/xq-puzzles/review' },
   xqcalc: { label: 'Tính nước cờ tướng', icon: '🧠', href: () => '#/xq-calc/review' },
   xqscan: { label: 'Cờ tướng: quét nguy hiểm', icon: '🔍', href: () => '#/xq-scan' },
+  xqlesson: { label: 'Bài học cờ tướng', icon: '🏮', href: (r) => `#/xq-learn/${r.refId}` },
   alg: { label: 'Công thức Rubik', icon: '🧊', href: () => '#/algs/review' },
   lesson: { label: 'Bài học', icon: '📘', href: (r) => `#/learn/${r.refId}` },
 }

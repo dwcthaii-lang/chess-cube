@@ -6,6 +6,7 @@ import { xqLocal, xqDueList, XQ_THEMES } from '../../lib/xqPuzzles'
 import { scheduleReview, reviewOf } from '../../lib/review'
 import { logHistory, useStore } from '../../lib/store'
 import { XqBoard } from '../../components/XqBoard'
+import { XqBasicsHint } from './XqLearn'
 import { PageHeader, Progress } from '../../components/ui'
 import { useHotkeys } from '../../lib/hotkeys'
 
@@ -20,6 +21,7 @@ export default function XqCalc({ mode }) {
   return (
     <div>
       <PageHeader title="🧠 Cờ tướng · Luyện tính nước" subtitle="Không được đi thử quân. Nhìn thế cờ, tính trong đầu cả chuỗi 2–3 nước (kể cả nước đáp của đối phương), rồi mới nhập." />
+      <XqBasicsHint />
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <button disabled={!due.length} onClick={() => setSession(due)} className={`card !p-4 text-left ${due.length ? 'border-rose-300 bg-rose-50' : ''}`}>
           <div className="text-sm text-slate-500">Cần ôn hôm nay</div>

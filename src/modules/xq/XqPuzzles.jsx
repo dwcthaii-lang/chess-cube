@@ -4,6 +4,7 @@ import { useStore, update, logHistory } from '../../lib/store'
 import { scheduleReview } from '../../lib/review'
 import { XQ_THEMES, xqDueList, xqNewLeft, xqFresh, xqLocal } from '../../lib/xqPuzzles'
 import { XqPuzzleSolver } from '../../components/XqPuzzleSolver'
+import { XqBasicsHint } from './XqLearn'
 import { PageHeader, Progress, Stat } from '../../components/ui'
 import { useHotkeys } from '../../lib/hotkeys'
 
@@ -25,6 +26,7 @@ export default function XqPuzzles({ mode }) {
   return (
     <div>
       <PageHeader title="🧩 Cờ tướng · Thế cờ chiến thuật" subtitle="Mỗi bài có một nước thắng. Giải sai hoặc phải xem gợi ý thì bài quay lại vào ngày mai; giải nhanh thì giãn dần 1 → 3 → 7 → 15+ ngày." />
+      <XqBasicsHint />
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <button disabled={!due.length} onClick={() => setSession({ review: true, list: due })} className={`card !p-4 text-left ${due.length ? 'border-rose-300 bg-rose-50 hover:bg-rose-100' : ''}`}>
           <div className="text-sm text-slate-500">Cần ôn hôm nay</div>

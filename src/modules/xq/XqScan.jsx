@@ -8,6 +8,7 @@ import { scheduleReview } from '../../lib/review'
 import { update, logHistory, useStore } from '../../lib/store'
 import { XqBoard } from '../../components/XqBoard'
 import { kingInCheck } from '../../components/XqPuzzleSolver'
+import { XqBasicsHint } from './XqLearn'
 import { PageHeader, Progress } from '../../components/ui'
 import { useHotkeys } from '../../lib/hotkeys'
 
@@ -40,6 +41,7 @@ export default function XqScan() {
   return (
     <div>
       <PageHeader title="🔍 Cờ tướng · Quét nguy hiểm" subtitle="Luyện thói quen nhìn bàn cờ TRƯỚC khi đi: quân nào của mình đang bị doạ, đối phương chiếu được ở đâu, mình ăn được gì." />
+      <XqBasicsHint />
       <div className="card space-y-3">
         <p className="text-sm text-slate-600">Mỗi lượt {SESSION} thế cờ. Với mỗi thế, bạn trả lời 3 câu bằng cách <b>bấm vào điểm trên bàn cờ</b>:</p>
         <ol className="list-decimal space-y-1 pl-5 text-sm">{STEPS.map((s) => <li key={s.key}><b>{s.title.slice(2)}</b> – {s.hint}</li>)}</ol>

@@ -2,12 +2,13 @@
 // props (giống Board cờ vua):
 //  fen, orientation ('white' = Đỏ ở dưới | 'black'), dests (Map from→[to]) → cho phép đi; null → chỉ xem
 //  onMove(from, to), onSelect(sq) (chế độ đánh dấu ô), lastMove [from,to], check (ô Tướng bị chiếu)
+//  noPeek: không hiện tên quân khi chạm/rê (dùng khi đang đố nhận mặt quân)
 //  shapes [{orig, dest?, brush}], marks: Set(ô) tô vòng tròn
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 const CELL = 50, M = 30, MY = 50 // MY: chừa chỗ cho hàng số cột trên/dưới
 const W = M * 2 + CELL * 8, H = MY * 2 + CELL * 9
-const HAN = { w: { k: '帥', a: '仕', b: '相', n: '傌', r: '俥', c: '炮', p: '兵' }, b: { k: '將', a: '士', b: '象', n: '馬', r: '車', c: '砲', p: '卒' } }
+export const HAN = { w: { k: '帥', a: '仕', b: '相', n: '傌', r: '俥', c: '炮', p: '兵' }, b: { k: '將', a: '士', b: '象', n: '馬', r: '車', c: '砲', p: '卒' } }
 const VI = { k: 'Tướng', a: 'Sĩ', b: 'Tượng', n: 'Mã', r: 'Xe', c: 'Pháo', p: 'Tốt' }
 const BRUSH = { green: '#15781B', red: '#c0262d', blue: '#2563eb', yellow: '#e68f00' }
 
@@ -25,7 +26,7 @@ function parseFen(fen) {
   return out
 }
 
-export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, lastMove, check, shapes = [], marks, big = false }) {
+export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, lastMove, check, shapes = [], marks, big = false, noPeek = false }) {
   // Quân luôn hiện chữ Hán; chạm vào quân (hoặc rê chuột lên) thì hiện tên tiếng Việt
   const [peek, setPeek] = useState(null)
   const [hover, setHover] = useState(null)
@@ -132,7 +133,7 @@ export function XqBoard({ fen, orientation = 'white', dests, onMove, onSelect, l
         {shapes.map(arrow)}
         {drag?.moved && pieces[drag.from] && piece('drag', pieces[drag.from], drag.x, drag.y)}
         {(() => {
-          const sq = drag?.moved ? null : peek || hover
+          const sq = drag?.moved || noPeek ? null : peek || hover
           const p = sq && pieces[sq]
           if (!p) return null
           const [x, y] = xy(sq), text = `${VI[p.type]} ${p.color === 'w' ? 'Đỏ' : 'Đen'}`

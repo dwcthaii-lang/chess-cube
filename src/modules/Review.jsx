@@ -27,7 +27,7 @@ export default function Review() {
       {due.length === 0 ? (
         <div className="card mb-4">
           <div className="text-lg font-semibold">✅ Không còn gì cần ôn hôm nay!</div>
-          <div className="mt-3 flex flex-wrap gap-2"><a className="btn-primary" href="#/scan">🔍 Quét nguy hiểm</a><a className="btn-ghost" href="#/puzzles">🧩 Thế cờ mới</a><a className="btn-ghost" href="#/xq-puzzles">🏮 Thế cờ tướng</a><a className="btn-ghost" href="#/learn">📘 Học Rubik</a></div>
+          <div className="mt-3 flex flex-wrap gap-2"><a className="btn-primary" href="#/scan">🔍 Quét nguy hiểm</a><a className="btn-ghost" href="#/puzzles">🧩 Thế cờ mới</a><a className="btn-ghost" href="#/xq-learn">📖 Học cờ tướng</a><a className="btn-ghost" href="#/xq-puzzles">🏮 Thế cờ tướng</a><a className="btn-ghost" href="#/learn">📘 Học Rubik</a></div>
         </div>
       ) : (
         <div className="card mb-4 space-y-3">

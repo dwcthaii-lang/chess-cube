@@ -16,6 +16,8 @@ Web luyện **cờ vua**, **cờ tướng** và **Rubik 2x2 / 3x3 / 4x4**. Mọi
 | 📷 **Giải thế cờ từ ảnh** | Tải, chụp hoặc dán ảnh bàn cờ. App tự đọc thế cờ (ngay trong máy), bạn sửa nếu đọc sai, rồi Stockfish chỉ từng nước. Đối thủ đi gì bạn nhập lại (đi trên bàn hoặc gõ e5, Nf6, Mf6, g8f6), máy phân tích tiếp. Thế cờ lưu thành bài ôn. |
 
 ## Cờ tướng
+
+- **Học từ đầu**: 26 bài ngắn cho người chưa biết gì (nhận mặt quân, cách đi, luật, nguyên tắc chơi, đòn chiếu hết, khai cuộc), làm bài tập ngay trên bàn cờ.
 Cùng 4 phần như cờ vua, giao diện tiếng Việt, ký hiệu nước kiểu Việt Nam (P2-5, M8.7…), quân ghi chữ Hán, chạm vào quân để xem tên tiếng Việt.
 
 | Phần | Luyện gì |
