@@ -3,6 +3,7 @@ import { useStore } from '../lib/store'
 import { today, lastNDays, fmtMin } from '../lib/date'
 import { dueReviews } from '../lib/review'
 import { aoN, fmt } from './Timer'
+import { XQ_LESSONS, XQ_BASICS } from '../data/xqLessons'
 import { PageHeader, Progress } from '../components/ui'
 
 export default function Dashboard() {
@@ -15,13 +16,16 @@ export default function Dashboard() {
   const streak = (() => { let n = 0; for (const d of [...lastNDays(60)].reverse()) { if (fmtMin(s.time[d]?.total) >= 5) n++; else if (d !== today()) break } return n })()
   const puzzleRevs = Object.values(s.reviews).filter((r) => r.type === 'puzzle')
   const xqRevs = Object.values(s.reviews).filter((r) => r.type === 'xqpuzzle')
+  const xqNext = XQ_LESSONS.find((l) => !s.xqLessons[l.id])
+  const xqReady = XQ_BASICS.every((id) => s.xqLessons[id]) || s.xqScans.n > 0 // chưa học luật thì chưa giục làm thế cờ tướng
   const plan = [
     ['📅', 'Ôn tập hôm nay', due.length ? `${due.length} mục đến hạn` : 'Đã xong ✓', '#/review', !due.length],
     ['🔍', 'Quét nguy hiểm 5 thế', s.reviews['scan:daily']?.last === today() ? 'Đã làm ✓' : '≈ 5 phút', '#/scan', s.reviews['scan:daily']?.last === today()],
     ['🧩', 'Thế cờ mới', `${s.settings.newPuzzlesPerDay} bài/ngày`, '#/puzzles', false],
-    ['🏮', 'Cờ tướng: quét 5 thế + thế cờ mới', s.reviews['xqscan:daily']?.last === today() ? 'Đã quét ✓' : '≈ 10 phút', '#/xq-scan', s.reviews['xqscan:daily']?.last === today()],
+    xqNext && ['📖', `Cờ tướng: học bài “${xqNext.title}”`, xqNext.time, `#/xq-learn/${xqNext.id}`, false],
+    xqReady && ['🏮', 'Cờ tướng: quét 5 thế + thế cờ mới', s.reviews['xqscan:daily']?.last === today() ? 'Đã quét ✓' : '≈ 10 phút', '#/xq-scan', s.reviews['xqscan:daily']?.last === today()],
     ['⏱️', 'Rubik: 12 lần bấm giờ (ao12)', `${(s.solves['333'] || []).filter((x) => new Date(x.at).toDateString() === new Date().toDateString()).length}/12 hôm nay`, '#/timer', false],
-  ]
+  ].filter(Boolean)
   return (
     <div>
       <PageHeader title="📊 Tổng quan hôm nay" subtitle="Thứ tự gợi ý: ôn bài đến hạn → quét nguy hiểm → thế cờ mới → Rubik. Khoảng 30 phút/ngày là đủ tiến bộ đều." />
@@ -56,6 +60,7 @@ export default function Dashboard() {
           <div>🔍 Quét nguy hiểm: <b>{s.scans.n}</b> thế · đúng hoàn toàn <b>{s.scans.ok}</b></div>
           <div>🤖 Ván với máy: <b>{s.games.length}</b> · thắng <b>{s.games.filter((g) => g.result.startsWith('Thắng')).length}</b></div>
           <div>🏮 Cờ tướng: thế cờ <b>{xqRevs.length}</b> · quét <b>{s.xqScans.n}</b> thế · ván với máy <b>{s.xqGames.length}</b> (thắng <b>{s.xqGames.filter((g) => g.result.startsWith('Thắng')).length}</b>)</div>
+          <div>📖 Bài học cờ tướng: <b>{Object.keys(s.xqLessons).length}</b>/{XQ_LESSONS.length}</div>
           {['333', '222', '444'].map((e) => (s.solves[e] || []).length > 0 && <div key={e}>🧊 {e[0]}x{e[0]}: ao5 <b>{fmt(aoN(s.solves[e], 5))}</b> · ao12 <b>{fmt(aoN(s.solves[e], 12))}</b> · {s.solves[e].length} lần</div>)}
           <div>📘 Bài học Rubik đã học: <b>{Object.keys(s.lessons).length}</b>/10</div>
         </div>

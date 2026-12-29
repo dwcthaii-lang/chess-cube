@@ -7,6 +7,7 @@ import { useStore, update, logHistory } from '../../lib/store'
 import { scheduleReview } from '../../lib/review'
 import { XqBoard } from '../../components/XqBoard'
 import { kingInCheck, XqHabitCard } from '../../components/XqPuzzleSolver'
+import { XqBasicsHint } from './XqLearn'
 import { PageHeader } from '../../components/ui'
 import { MoveList, XqIcon, WarnToggle } from '../../components/MoveList'
 import { useHotkeys } from '../../lib/hotkeys'
@@ -21,6 +22,7 @@ export default function XqPlay() {
   return (
     <div>
       <PageHeader title="🤖 Cờ tướng · Đánh với máy" subtitle="Bật “kiểm tra trước khi đi” để máy nhắc khi bạn sắp đi nước hớ – sau ván, nước hớ thành bài ôn." />
+      <XqBasicsHint />
       <div className="card space-y-4">
         <div>
           <div className="label mb-2">Độ mạnh của máy: {level} – {LEVELS[level].label}</div>
