@@ -18,6 +18,7 @@ Web luyện **cờ vua**, **cờ tướng** và **Rubik 2x2 / 3x3 / 4x4**. Mọi
 ## Cờ tướng
 
 - **Học từ đầu**: 26 bài ngắn cho người chưa biết gì (nhận mặt quân, cách đi, luật, nguyên tắc chơi, đòn chiếu hết, khai cuộc), làm bài tập ngay trên bàn cờ.
+
 Cùng 4 phần như cờ vua, giao diện tiếng Việt, ký hiệu nước kiểu Việt Nam (P2-5, M8.7…), quân ghi chữ Hán, chạm vào quân để xem tên tiếng Việt.
 
 | Phần | Luyện gì |
